@@ -38,17 +38,17 @@ Luồng chính:
 | -------------------- | ----------------------------------------------------- |
 | Khách chưa đăng nhập | Tìm kiếm, xem đồ, xem shop và lịch còn trống          |
 | Khách hàng           | Đặt thuê, thanh toán, xem đơn của mình, đánh giá      |
-| Chủ shop             | Quản lý đồ, nhân viên, đơn và doanh thu của shop mình |
+| Chủ shop             | Quản lý thông tin, chi nhánh, đồ, đơn và doanh thu của shop mình |
 | Nhân viên            | Xử lý công việc được cấp quyền trong shop             |
 | Quản trị nền tảng    | Duyệt shop, kiểm duyệt nội dung, hỗ trợ tranh chấp    |
 
-Tách tài khoản khách hàng và tài khoản quản lý shop. `users` chỉ chứa khách hàng; `shops` lưu thông tin cửa hàng và liên hệ chủ shop, không có khóa ngoại owner_id đến users. Đến chặng xác thực, dùng `shop_accounts` riêng cho người đăng nhập quản lý và `shop_members` để cấp quyền theo shop. Thông tin liên hệ chủ shop không thay thế thông tin xác thực.
+Tách tài khoản khách hàng và tài khoản quản lý shop. `users` chỉ chứa khách hàng; `shops` lưu thông tin cửa hàng và liên hệ chủ shop, không có khóa ngoại owner_id đến users. Đến chặng xác thực, dùng `shop_accounts` riêng cho người đăng nhập quản lý (có `shop_id`, mỗi shop một tài khoản). Thông tin liên hệ chủ shop không thay thế thông tin xác thực.
 
 ### Phạm vi tăng dần
 
 - **MVP:** một shop với chi nhánh nhận/trả, danh mục, đồ cho thuê, ảnh, lịch trống, đặt thuê và bàn giao thủ công.
 - **Bản giao dịch:** giữ chỗ có hạn, thanh toán sandbox, hủy đơn, hoàn tiền và thông báo.
-- **Bản nền tảng:** nhiều shop, nhân viên, kiểm duyệt và báo cáo.
+- **Bản nền tảng:** nhiều shop, kiểm duyệt và báo cáo.
 - **Bản vận hành:** realtime, tối ưu truy vấn, CI/CD, giám sát và phục hồi dữ liệu.
 
 Chưa làm ví rút tiền, đấu giá, AI gợi ý hoặc microservice trong MVP.
@@ -181,9 +181,9 @@ confirmed → cancelled (theo chính sách hủy)
 
 | Nhóm           | Bảng dự kiến                                                       | Mục đích                                                  |
 | -------------- | ------------------------------------------------------------------ | --------------------------------------------------------- |
-| Danh mục       | `categories`, `rental_items`, `item_images`                        | Listing, phân loại, ảnh và thứ tự ảnh                     |
+| Danh mục       | `categories`, `rental_items`, `rental_item_images`                        | Listing, phân loại, ảnh và thứ tự ảnh                     |
 | Kho vật lý     | `rental_units`, `maintenance_periods`                              | Từng chiếc, tình trạng, lịch bảo trì                      |
-| Tài khoản/shop | `users`, `shops`, `shop_branches`, `shop_accounts`, `shop_members` | Khách hàng tách tài khoản quản lý shop và quyền theo shop |
+| Tài khoản/shop | `users`, `shops`, `shop_branches`, `shop_accounts` | Khách hàng tách tài khoản quản lý shop, mỗi shop một tài khoản |
 | Đặt thuê       | `bookings`, `booking_lines`, `unit_reservations`                   | Đơn, snapshot báo giá, phân bổ từng chiếc và khoảng thuê  |
 | Thanh toán     | `payments`, `payment_events`, `refunds`                            | Giao dịch, webhook đã nhận, hoàn tiền                     |
 | Giao nhận      | `handover_records`, `damage_reports`                               | Checklist, ảnh bằng chứng, phí và người xác nhận          |
@@ -275,7 +275,7 @@ Dùng route model binding. Update cho phép bỏ qua trường không sửa; n�
 - Tạo `frontend/` bằng Vue 3 + TypeScript, Vue Router; Vite chạy trên máy, không dùng Vite gốc Laravel cho SPA này.
 - Màn hình danh sách dạng card ảnh, chi tiết, form thêm/sửa; trạng thái loading/rỗng/lỗi/422 và phân trang.
 - Tách client HTTP và kiểu dữ liệu; component không rải URL API khắp nơi.
-- Thêm `categories`, `category_id`, `item_images`, ảnh bìa, thứ tự ảnh.
+- Thêm `categories`, `category_id`, `rental_item_images`, ảnh bìa, thứ tự ảnh.
 - Upload qua Laravel Storage; kiểm tra MIME, dung lượng và quyền ghi/xóa; không tin tên file client.
 - Local disk trước, object storage sau; quản lý xóa ảnh cũ và file bị bỏ dở.
 - Dùng eager loading, kiểm tra N+1, giới hạn dữ liệu và trường JSON trả ra.
@@ -298,17 +298,17 @@ Dùng route model binding. Update cho phép bỏ qua trường không sửa; n�
 
 ## 9. Chặng 4 — Tài khoản, một shop và phân quyền
 
-**Đầu ra:** khách có tài khoản; chủ shop quản lý đồ và nhân viên đúng quyền.
+**Đầu ra:** khách có tài khoản; tài khoản shop quản lý shop, chi nhánh, đồ của mình; super admin quản lý tập trung các shop.
 
 - Đăng ký, đăng nhập, đăng xuất, người dùng hiện tại; hash mật khẩu, rate limit đăng nhập.
 - Chọn Sanctum SPA cookie cho frontend first-party; hoàn thiện CSRF/session/CORS. Token dùng cho client phù hợp, không mặc định lưu token dài hạn trong localStorage.
 - Xác minh email, đặt lại mật khẩu; Mail/Notification và mail giả lập khi test.
-- `shops`, thông tin liên hệ chủ shop và `rental_items.shop_id` đã có từ chặng 1. Bổ sung `shop_accounts` cho thông tin đăng nhập riêng và `shop_members` (shop_account_id, shop_id, vai trò chủ/nhân viên); không tạo lại bảng shop, không dùng users làm tài khoản quản lý.
-- Cấu hình provider/guard phù hợp cho khách hàng và tài khoản shop; kiểm tra đúng loại danh tính ở từng nhóm route. Policy cho xem/sửa/xóa, thêm nhân viên; lấy danh tính từ request đã xác thực.
+- `shops`, thông tin liên hệ chủ shop và `rental_items.shop_id` đã có từ chặng 1. Bổ sung `shop_accounts` (có `shop_id`, mỗi shop một tài khoản), không có `shop_members` hay nhân viên; không tạo lại bảng shop, không dùng users làm tài khoản quản lý. Tài khoản shop xem/thêm/sửa/xóa thông tin, chi nhánh và đồ của shop mình. Super admin quản lý tập trung mọi shop, không thêm/sửa/xóa đồ của shop (chốt 29/11/2026).
+- Cấu hình provider/guard phù hợp cho khách hàng và tài khoản shop; kiểm tra đúng loại danh tính ở từng nhóm route. Policy cho xem/sửa/xóa theo shop; lấy danh tính từ request đã xác thực.
 - Vue có trạng thái đăng nhập, Pinia khi cần chia sẻ state, router guard; backend vẫn là nơi quyết định quyền.
 - Nhóm quản trị dùng endpoint riêng; listing công khai chỉ trả dữ liệu được phép.
 
-**Hoàn thành khi:** khách không sửa được listing; nhân viên không tự nâng quyền; user không đọc/sửa tài nguyên shop khác bằng cách đổi ID; test 401/403 và luồng xác thực.
+**Hoàn thành khi:** khách không sửa được listing; super admin không sửa được đồ của shop; user không đọc/sửa tài nguyên shop khác bằng cách đổi ID; test 401/403 và luồng xác thực.
 
 ## 10. Chặng 5 — Đặt thuê và chống trùng lịch
 
@@ -351,7 +351,7 @@ Dùng route model binding. Update cho phép bỏ qua trường không sửa; n�
 - Bảo vệ file nhạy cảm; dùng authorized download/temporary URL khi cần.
 - Audit thao tác nghiệp vụ, không ghi token/thông tin thanh toán nhạy cảm vào log.
 
-**Hoàn thành khi:** chuyển trạng thái sai bị chặn; nhân viên sai shop không xem bằng chứng; trả/hoàn tiền lặp không tính hai lần; test tiền và quyền truy cập.
+**Hoàn thành khi:** chuyển trạng thái sai bị chặn; shop khác không xem bằng chứng; trả/hoàn tiền lặp không tính hai lần; test tiền và quyền truy cập.
 
 ## 13. Chặng 8 — Event, queue và tác vụ định kỳ
 
@@ -371,7 +371,7 @@ Dùng route model binding. Update cho phép bỏ qua trường không sửa; n�
 
 **Đầu ra:** mở cho nhiều shop, dữ liệu và quyền được cô lập.
 
-- Mở onboarding shop, phê duyệt, khóa shop, mời nhân viên; mọi query và Policy xét shop đúng phạm vi.
+- Mở onboarding shop, phê duyệt, khóa shop, tạo tài khoản shop; mọi query và Policy xét shop đúng phạm vi.
 - Unique code theo shop, route binding scoped khi phù hợp; test đoán ID và truy cập chéo.
 - Yêu thích, review từ đơn hoàn tất; giới hạn một review theo quan hệ đơn đã xác định.
 - Duyệt/ẩn review, soft delete có chủ đích; không để đánh giá ẩn lộ qua endpoint khác.
@@ -482,7 +482,7 @@ Bảng này là danh sách đầy đủ để biết mình đã học đủ Lara
 | Migration: khóa ngoại, index, `down()`, thay đổi nhiều bước, `--pretend` | Lõi | B8, chặng 3 | Thêm cột NOT NULL vào bảng có dữ liệu theo nhiều bước mà không mất dữ liệu | – |
 | Factory và Seeder | Lõi | B8 | Test dùng factory/state; seeder chạy lại không tạo trùng | – |
 | Model: fillable, casts, accessor/mutator `Attribute`, soft delete, timestamps | Lõi | Chặng 1–5 | Giải thích vì sao `shop_id` không nằm trong fillable; viết một accessor kiểu mới | – |
-| Quan hệ `hasMany`, `belongsTo`, `belongsToMany` + pivot | Lõi | B6, B7, chặng 4 (`shop_members`) | Pivot có cột vai trò; có test truy vấn theo vai trò | – |
+| Quan hệ `hasMany`, `belongsTo`, `belongsToMany` + pivot | Lõi | B6, B7, khi có quan hệ nhiều-nhiều | Pivot có cột phụ; có test truy vấn qua pivot | – |
 | Quan hệ `hasManyThrough`, đa hình (`morphMany`) | Mở rộng | Chặng 2 (ảnh), chặng 3 | Dùng một quan hệ đa hình cho ảnh của shop và của đồ | – |
 | Eager loading, `withCount`/`withExists`, `whereHas`, N+1, `preventLazyLoading` | Lõi | B8, chặng 2 | Số truy vấn không đổi khi tăng dữ liệu | – |
 | Local scope | Lõi | Chặng 1 | Tự viết scope lọc cho RentalItem | – |
@@ -500,7 +500,7 @@ Bảng này là danh sách đầy đủ để biết mình đã học đủ Lara
 | Chủ đề | Mức | Học ở | Đạt khi | Hiện tại |
 | --- | --- | --- | --- | --- |
 | Authentication: guard, provider, Sanctum SPA cookie và token | Lõi | Chặng 4 | Luồng đăng nhập SPA chạy trên trình duyệt; có test 401 | – |
-| Authorization: Gate, Policy, `can`, phân biệt 401/403/404 | Lõi | Chặng 4 | Ma trận test chủ shop / nhân viên / shop khác / chưa đăng nhập | – |
+| Authorization: Gate, Policy, `can`, phân biệt 401/403/404 | Lõi | Chặng 4 | Ma trận test tài khoản shop / super admin / shop khác / chưa đăng nhập | – |
 | Rate limiting | Lõi | Chặng 4 | Test gọi vượt giới hạn trả 429 | – |
 | Hashing, quy tắc mật khẩu | Lõi | Chặng 4 | Giải thích hash khác mã hóa ở đâu | – |
 | Email verification, password reset | Mở rộng | Chặng 4 | Luồng quên mật khẩu cho tài khoản shop có test | – |
@@ -689,6 +689,8 @@ Không nâng mức chỉ vì nói “đã hiểu”, copy được ví dụ ho�
 | 23/11/2026 | An chuyển `load('branches')` vào `saveFromRequest()`; sau đó yêu cầu xóa toàn bộ thư mục `tests/` | 22 test qua ngay trước khi xóa. Đã xóa `tests/` (kể cả `TestCase.php`); các file test cũ khôi phục được từ git, `ShopResponseTest` thì không. Docs (advice B1–B8, skill mục 8, review-fix "Xong khi") vẫn tham chiếu test | Chốt lại có viết test hay không, rồi sửa docs theo |
 | 24/11/2026 | Đọc và giải thích luồng sửa shop kèm thêm/sửa chi nhánh, phân biệt `fill()` và `save()` | Source đã có: controller gọi `saveFromRequest()`, lưu shop và branches trong transaction, `load('branches')` rồi trả qua Resource. Chi nhánh có id thuộc shop được sửa, không id được thêm, không gửi lên được giữ. Chưa chạy request/test trong buổi này; chưa đánh giá An tự thực hành | An thử một request sửa shop kèm một chi nhánh cũ và một chi nhánh mới; đối chiếu response và DB |
 | 24/11/2026 | Giao bài code kế tiếp: danh sách đồ cho thuê theo shop, `GET /api/shops/{shop}/rental-items` | Đã đọc source: có model/migration RentalItem và quan hệ `Shop::rentalItems()`, chưa có controller/Resource/route cho đồ cho thuê. Đây là bài được giao, An chưa thực hành | An tự viết route, `RentalItemController::index(Shop $shop)` và `RentalItemResource`; lấy dữ liệu qua quan hệ, id giảm dần, phân trang cố định 15; kiểm tra shop rỗng, shop không tồn tại và dữ liệu hai shop |
+| 29/11/2026 | Review 3 commit: catalog công khai `GET /api/rental-items` (Request lọc/sort whitelist/per_page ≤ 100, scope `forList`, Resource + `whenLoaded`) | `php -l` qua, route có trong route:list, Pint qua với file mới (4 file Shop cũ còn fail). Chưa chạy HTTP/SQL: PHP local thiếu driver PDO, không có `tests/`. Lệch bài giao: chưa có `GET /api/shops/{shop}/rental-items`. `byParams` gộp điều kiện công khai (`is_active`, shop active) với filter nên khó tái dùng cho danh sách quản lý; category inactive vẫn hiện; `shop_id` sai trả rỗng còn `category_id` sai trả 422 | Tách điều kiện công khai ra scope riêng, rồi An viết endpoint theo shop dùng lại `byParams`; thử 4 ca: shop rỗng, shop 404, hai shop, item inactive |
+| 29/11/2026 | Đổi PHP 8.3, thêm `define.php`, `GET /api/shops/{shop}/rental-items`, phần ảnh | An viết `define.php` và sửa route/controller có hướng dẫn. Trợ lý viết theo yêu cầu: `StoreRentalItemRequest`, migration/model ảnh, `RentalItemImageService`, bản sửa cuối của `index`; các phần này An chưa tự làm. Service đã chạy thử trên MySQL (rollback) | An tự viết route và `store()` thêm đồ; sau đó giải thích lại `RentalItemImageService::upload` |
 
 Khi nối lại buổi học, đọc dòng nhật ký mới nhất và kiểm tra code hiện tại. Chỉ lưu thay đổi mục tiêu, kết quả thực hành và điều còn vướng; không dùng nhật ký thay cho kiểm chứng mới.
 

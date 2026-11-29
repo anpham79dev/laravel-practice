@@ -14,7 +14,7 @@ Viết lại ngày 23/11/2026. File này trả lời ba câu hỏi khi tự làm
 
 **Đánh số:** mục trong file này dùng số (1–12), ví dụ "skill 3.5". Bước học trong advice.md là B0–B8 và D1–D6.
 
-Repo đang dùng `laravel/framework` 12.x, Carbon 3, PHP 8.4 trong Docker.
+Repo đang dùng `laravel/framework` 12.x, Carbon 3, PHP 8.3 trong Docker.
 
 ## 1. Trước khi viết một tính năng
 
@@ -331,7 +331,7 @@ IDOR là lỗi người dùng đổi id trên URL để đọc hoặc sửa dữ
 - Danh tính lấy từ người đăng nhập, không từ field client gửi lên.
 - **[Đánh đổi]** Tài nguyên của shop khác trả 404 (không lộ là nó tồn tại) hay 403 (rõ nghĩa hơn): chọn một, ghi vào roadmap mục 4, và test đúng theo lựa chọn đó.
 
-**Tự kiểm:** mỗi endpoint có ma trận test: chủ shop (200), nhân viên (theo vai trò), shop khác (404 hoặc 403), chưa đăng nhập (401).
+**Tự kiểm:** mỗi endpoint có ma trận test: tài khoản shop (200), super admin (theo quyền), shop khác (404 hoặc 403), chưa đăng nhập (401).
 
 ### 6.4 Secret, mã hóa, webhook, upload [Chuẩn]
 
@@ -465,7 +465,7 @@ Phá mà test vẫn xanh nghĩa là test chưa đủ chặt. Phá xong nhớ ho�
 
 **Quy tắc:**
 
-- Dùng image chính thức và ghim phiên bản (repo dùng `php:8.4-cli`, `mysql:8.4`), không dùng `:latest`. Nối các lệnh `RUN` bằng `&&` để build dừng khi một lệnh lỗi.
+- Dùng image chính thức và ghim phiên bản (repo dùng `php:8.3-cli`, `mysql:8.4`), không dùng `:latest`. Nối các lệnh `RUN` bằng `&&` để build dừng khi một lệnh lỗi.
 - `artisan serve` chỉ dùng cho dev. Production dùng nginx + php-fpm, tách web / worker / scheduler.
 - Compose đọc giá trị từ `.env` (`${DB_PASSWORD}`), không ghi cứng mật khẩu. Trong `healthcheck`, viết `$$VAR` để biến được mở rộng bên trong container thay vì bởi Compose.
 - `MYSQL_USER` không được đặt là `root` (image MySQL sẽ báo lỗi); mật khẩu root chỉ đặt qua `MYSQL_ROOT_PASSWORD`.
