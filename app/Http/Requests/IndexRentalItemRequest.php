@@ -18,12 +18,12 @@ class IndexRentalItemRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'search'      => ['nullable', 'string', 'max:255'],
+            'search'      => ['nullable', 'string', 'max:'.VALIDATION_STRING_MAX],
             'category_id' => ['sometimes', 'integer', Rule::exists('categories', 'id')],
             'shop_id'     => ['sometimes', 'integer', 'min:1'],
             'sort'        => ['sometimes', Rule::in(['created_at', 'rental_price_per_day', 'item_name'])],
-            'direction'   => ['sometimes', Rule::in(['asc', 'desc'])],
-            'per_page'    => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'direction'   => ['sometimes', Rule::in(SORT_DIRECTIONS)],
+            'per_page'    => ['sometimes', 'integer', 'min:1', 'max:'.PAGINATION_PER_PAGE_MAX],
             'page'        => ['sometimes', 'integer', 'min:1'],
         ];
     }

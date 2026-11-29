@@ -18,7 +18,7 @@ class ShopController extends Controller
         $params = $request->validated();
 
         $data = Shop::forList($params)
-            ->paginate($params['per_page'] ?? 15)
+            ->paginate($params['per_page'] ?? PAGINATION_PER_PAGE_DEFAULT)
             ->withQueryString();
 
         return ShopResource::collection($data);

@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,11 +15,11 @@ class ShopRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'search'    => ['nullable', 'string', 'max:255'],
+            'search'    => ['nullable', 'string', 'max:'.VALIDATION_STRING_MAX],
             'is_active' => ['sometimes', 'boolean'],
             'sort'      => ['sometimes', Rule::in(['shop_name', 'created_at'])],
-            'direction' => ['sometimes', Rule::in(['asc', 'desc'])],
-            'per_page'  => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'direction' => ['sometimes', Rule::in(SORT_DIRECTIONS)],
+            'per_page'  => ['sometimes', 'integer', 'min:1', 'max:'.PAGINATION_PER_PAGE_MAX],
             'page'      => ['sometimes', 'integer', 'min:1'],
         ];
     }
