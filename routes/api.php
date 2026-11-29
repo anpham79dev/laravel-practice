@@ -6,4 +6,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::apiResource('shops', ShopController::class);
 
-Route::get('rental-items', [RentalItemController::class, 'index']);
+Route::prefix('shops')->group(function() {
+    Route::get('{shop}/rental-items', [RentalItemController::class, 'index']);
+});
