@@ -3,9 +3,12 @@
 namespace App\Models\Logic;
 
 use App\Models\Category;
+use App\Models\RentalItemImage;
 use App\Models\Shop;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 trait RentalItemLogic
 {
@@ -18,6 +21,11 @@ trait RentalItemLogic
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(RentalItemImage::class)->orderBy('sort_order')->orderBy('id');
     }
 
     // scope
