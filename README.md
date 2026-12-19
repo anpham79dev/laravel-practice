@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="RentHub banner" width="100%">
+  <img src="docs/banner.png" alt="RentHub banner" width="100%">
 </p>
 
 # RentHub
