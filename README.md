@@ -1,39 +1,43 @@
+<p align="center">
+  <img src="docs/assets/banner.png" alt="RentHub banner" width="100%">
+</p>
+
 # RentHub
 
-RentHub là dự án xây dựng nền tảng cho thuê đồ dùng nhiều shop, kết nối người cần thuê với các cửa hàng cung cấp máy ảnh, thiết bị cắm trại, máy chơi game, dụng cụ và thiết bị sự kiện.
+RentHub is a multi-shop rental platform that connects people who need to rent items with shops offering cameras, camping gear, game consoles, tools, and event equipment.
 
-Dự án hướng đến quản lý toàn bộ vòng đời thuê: tìm đồ, chọn lịch, đặt thuê, thanh toán cọc, bàn giao, trả đồ và hoàn cọc.
+The project covers the full rental lifecycle: finding items, choosing dates, booking, paying deposits, handing over items, returning them, and refunding deposits.
 
-## Chức năng hướng đến
+## Planned Features
 
-- **Khám phá đồ cho thuê:** tìm kiếm, lọc theo danh mục, shop, giá và khoảng ngày còn trống.
-- **Đặt thuê:** xem báo giá, chọn thời gian, giữ chỗ và theo dõi trạng thái đơn.
-- **Thanh toán:** quản lý tiền thuê, tiền cọc, phí phát sinh và hoàn tiền.
-- **Giao nhận:** ghi nhận tình trạng đồ, hình ảnh bàn giao và kết quả kiểm tra khi trả.
-- **Quản lý shop:** quản lý chi nhánh, danh mục đồ, từng chiếc trong kho, lịch bảo trì và nhân viên.
-- **Tương tác:** lưu yêu thích, đánh giá sau khi thuê, nhắn tin và nhận thông báo.
-- **Quản trị nền tảng:** duyệt shop, kiểm duyệt nội dung, hỗ trợ tranh chấp và theo dõi báo cáo.
+- **Browse rentals:** Search and filter by category, shop, price, and available dates.
+- **Booking:** View quotes, choose rental periods, hold items, and track order status.
+- **Payments:** Manage rental fees, deposits, additional charges, and refunds.
+- **Handover and return:** Record item condition, handover photos, and inspection results on return.
+- **Shop management:** Manage branches, item catalogs, individual units in inventory, maintenance schedules, and staff.
+- **Engagement:** Save favorites, leave reviews after rentals, send messages, and receive notifications.
+- **Platform administration:** Approve shops, moderate content, handle disputes, and monitor reports.
 
-## Người sử dụng
+## Users
 
-| Vai trò       | Nhu cầu                                               |
-| ------------- | ----------------------------------------------------- |
-| Khách hàng    | Tìm đồ phù hợp, đặt thuê và quản lý các đơn của mình  |
-| Chủ shop      | Đăng đồ cho thuê, quản lý kho, nhân viên và doanh thu |
-| Nhân viên     | Xử lý đơn, bàn giao và nhận trả theo quyền được cấp   |
-| Quản trị viên | Quản lý hoạt động chung của nền tảng                  |
+| Role          | Needs                                                           |
+| ------------- | --------------------------------------------------------------- |
+| Customer      | Find suitable items, book rentals, and manage their own orders  |
+| Shop owner    | List items for rent, manage inventory, staff, and revenue       |
+| Staff         | Process orders, handle handovers and returns within assigned permissions |
+| Administrator | Manage overall platform activity                                |
 
-## Công nghệ định hướng
+## Planned Technology
 
-- **Backend:** Laravel 12, API JSON và Laravel Sanctum.
-- **Frontend:** Vue 3, TypeScript và Vite.
+- **Backend:** Laravel 12, JSON API, and Laravel Sanctum.
+- **Frontend:** Vue 3, TypeScript, and Vite.
 - **Database:** MySQL.
-- **Tác vụ nền và realtime:** Laravel Queue, Scheduler, Notification và Reverb.
-- **Cache và hàng đợi:** Redis khi cần mở rộng.
-- **Môi trường phát triển:** Docker và Docker Compose.
+- **Background jobs and realtime:** Laravel Queue, Scheduler, Notifications, and Reverb.
+- **Cache and queues:** Redis when scaling is needed.
+- **Development environment:** Docker and Docker Compose.
 
-## Mục tiêu dự án
+## Project Goals
 
-RentHub là dự án thực hành Laravel thông qua các bài toán thực tế: quan hệ dữ liệu, xác thực và phân quyền, xử lý đặt trùng lịch, giao dịch thanh toán, công việc nền và vận hành ứng dụng.
+RentHub is a hands-on project for practicing Laravel through real-world problems: data relationships, authentication and authorization, preventing double bookings, payment transactions, background jobs, and application operations.
 
-Chi tiết nghiệp vụ và lộ trình phát triển nằm trong [tài liệu dự án](docs/roadmap.md).
+Full business rules and the development roadmap are in the [project documentation](docs/roadmap.md).
